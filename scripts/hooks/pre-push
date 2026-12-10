@@ -1,0 +1,6 @@
+#!/bin/sh
+# Opt-in pre-push hook: runs `npm run check` (syntax of app.js, thaical.js, sw.js, then test.js) before every push.
+# Install once per clone: npm run hooks:install   (sets git config core.hooksPath scripts/hooks)
+# Skip once in an emergency: git push --no-verify
+echo "pre-push: npm run check"
+npm run check || { echo "pre-push: npm run check failed; push stopped (git push --no-verify skips it)"; exit 1; }
