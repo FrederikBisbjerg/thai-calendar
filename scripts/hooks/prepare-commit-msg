@@ -1,0 +1,6 @@
+#!/bin/sh
+# core.hooksPath points here once `npm run hooks:install` has run, so git no longer reads .git/hooks.
+# This hands over to the clone's own .git/hooks/prepare-commit-msg (the Codex commit-marker wrapper), so it keeps working.
+own="$(git rev-parse --git-common-dir)/hooks/prepare-commit-msg"
+[ -x "$own" ] && exec "$own" "$@"
+exit 0
