@@ -82,7 +82,8 @@
       lastBackup: function (d) { return 'Last backup: ' + (d || 'never'); },
       kept: 'storage protected', notKept: 'storage not protected, the browser may clear it',
       undoImp: 'Undo last import', confirmUndo: 'Go back to the data from before the last import?',
-      prev: 'Previous', next: 'Next', close: 'Close', jump: 'Choose month and year', note: 'Note', notePh: 'Write something about this day…', statsOpen: 'Monthly statistics', days: 'Days marked', inYear: 'Whole year', noStats: 'Nothing marked yet.', prevYear: 'Previous year', nextYear: 'Next year', appTitle: 'Thai Calendar'
+      prev: 'Previous', next: 'Next', close: 'Close', jump: 'Choose month and year', note: 'Note', notePh: 'Write something about this day…', statsOpen: 'Monthly statistics', days: 'Days marked', inYear: 'Whole year', noStats: 'Nothing marked yet.', prevYear: 'Previous year', nextYear: 'Next year',
+      back10: '10 years back', fwd10: '10 years forward', dayCol: 'Day colour', appTitle: 'Thai Calendar'
     },
     th: {
       day: 'วัน', week: 'สัปดาห์', month: 'เดือน', today: 'วันนี้', switchTo: 'EN',
@@ -105,7 +106,8 @@
       lastBackup: function (d) { return 'สำรองข้อมูลล่าสุด: ' + (d || 'ยังไม่เคย'); },
       kept: 'พื้นที่จัดเก็บได้รับการปกป้อง', notKept: 'พื้นที่จัดเก็บไม่ได้รับการปกป้อง เบราว์เซอร์อาจลบข้อมูลได้',
       undoImp: 'ยกเลิกการกู้คืนครั้งล่าสุด', confirmUndo: 'ต้องการกลับไปใช้ข้อมูลก่อนการกู้คืนครั้งล่าสุดหรือไม่',
-      prev: 'ก่อนหน้า', next: 'ถัดไป', close: 'ปิด', jump: 'เลือกเดือนและปี', note: 'บันทึก', notePh: 'เขียนบันทึกสำหรับวันนี้…', statsOpen: 'สถิติประจำเดือน', days: 'จำนวนวัน', inYear: 'ทั้งปี', noStats: 'ยังไม่มีการบันทึก', prevYear: 'ปีก่อนหน้า', nextYear: 'ปีถัดไป', appTitle: 'ปฏิทินไทย'
+      prev: 'ก่อนหน้า', next: 'ถัดไป', close: 'ปิด', jump: 'เลือกเดือนและปี', note: 'บันทึก', notePh: 'เขียนบันทึกสำหรับวันนี้…', statsOpen: 'สถิติประจำเดือน', days: 'จำนวนวัน', inYear: 'ทั้งปี', noStats: 'ยังไม่มีการบันทึก', prevYear: 'ปีก่อนหน้า', nextYear: 'ปีถัดไป',
+      back10: 'ย้อนหลัง 10 ปี', fwd10: 'ถัดไป 10 ปี', dayCol: 'สีประจำวัน', appTitle: 'ปฏิทินไทย'
     }
   };
   var S = STR[lang];
@@ -198,7 +200,7 @@
     for (var n = start; n < start + weeks * 7; n++) {
       var i = inf(n), d = T.fromDn(n), top = topHoliday(i), acts = actsOn(i.key);
       var cls = 'cell' + (d.m !== o.m ? ' other' : '') + (n === today ? ' today' : '') + (n === state.cur ? ' sel' : '') + (isPub(i) ? ' pub' : '') + (acts.length ? ' has-acts' : '');
-      h += '<button class="' + cls + '" data-n="' + n + '" data-d="' + i.key + '" aria-label="' + d.d + ' ' + (TH ? N.monthsTh : N.monthsEn)[d.m - 1] + '">' +
+      h += '<button class="' + cls + '" data-n="' + n + '" data-d="' + i.key + '" aria-label="' + d.d + ' ' + (TH ? N.monthsTh : N.monthsEn)[d.m - 1] + (top ? ', ' + esc(hName(top)) : '') + '">' +
         '<span class="row"><span class="g">' + d.d + '</span>' + (data.notes[i.key] ? '<i class="nt" aria-hidden="true">✎</i>' : '') + (i.phase ? moon(PHASE_P[i.phase], 14) : '') + '</span>' +
         '<span class="lun">' + lunShort(i.lunar) + '</span>' +
         (top ? '<span class="hol ' + top.type + '">' + esc(hShort(top)) + '</span>' : '') +
@@ -208,7 +210,10 @@
     }
     h += '</div><div class="legend">' +
       '<span>' + moon(0.5, 14) + ' ' + S.full + '</span><span>' + moon(0, 14) + ' ' + S['new'] + '</span><span>' + moon(0.25, 14) + moon(0.75, 14) + ' ' + S.half + '</span>' +
-      '<span><i class="sw" style="background:var(--red)"></i> ' + S.pub + '</span><span>' + S.waxwan + '</span></div>';
+      '<span><i class="sw" style="background:var(--red)"></i> ' + S.pub + '</span><span><i class="sw" style="background:var(--gold)"></i> ' + S.tagBuddhist +
+      '</span><span><i class="sw" style="background:var(--obs)"></i> ' + S.tagObs + '</span><span><i class="nt">✎</i> ' + S.note +
+      '</span><span><i class="bar" style="background:linear-gradient(90deg,' + N.dayColors.map(function (c) { return c[1]; }).join(',') + ')"></i> ' +
+      S.dayCol + '</span><span>' + S.waxwan + '</span></div>';
     return h + agenda(o.y, o.m);
   }
 
@@ -313,6 +318,7 @@
     $('prev').setAttribute('aria-label', S.prev); $('next').setAttribute('aria-label', S.next);
     $('sheet-prev').setAttribute('aria-label', S.prev); $('sheet-next').setAttribute('aria-label', S.next);
     $('jump').setAttribute('aria-label', S.jump); $('pick-prev').setAttribute('aria-label', S.prevYear); $('pick-next').setAttribute('aria-label', S.nextYear);
+    $('pick-prev10').setAttribute('aria-label', S.back10); $('pick-next10').setAttribute('aria-label', S.fwd10);
     $('pick-close').setAttribute('aria-label', S.close); $('stats-close').setAttribute('aria-label', S.close); $('stats-btn').setAttribute('aria-label', S.statsOpen); $('pick-today').textContent = S.today;
     $('sheet-close').setAttribute('aria-label', S.close); $('sym-close').setAttribute('aria-label', S.close);
     $('sheet-full').textContent = S.openFull; $('sym-title').textContent = S.symTitle;
@@ -341,7 +347,8 @@
     var cur = T.fromDn(state.cur), now = T.fromDn(today), h = '';
     $('pick-year').textContent = TH ? 'พ.ศ. ' + (pickYear + 543) : String(pickYear);
     $('pick-sub').textContent = TH ? String(pickYear) : 'พ.ศ. ' + (pickYear + 543);
-    $('pick-prev').disabled = pickYear <= T.MIN_YEAR; $('pick-next').disabled = pickYear >= T.MAX_YEAR;
+    $('pick-prev').disabled = $('pick-prev10').disabled = pickYear <= T.MIN_YEAR;
+    $('pick-next').disabled = $('pick-next10').disabled = pickYear >= T.MAX_YEAR;
     for (var m = 1; m <= 12; m++) {
       var cls = (pickYear === cur.y && m === cur.m ? ' sel' : '') + (pickYear === now.y && m === now.m ? ' now' : '');
       h += '<button type="button" class="pm' + cls + '" data-m="' + m + '">' + (TH ? MONTHS_TH_SHORT[m - 1] : N.monthsEn[m - 1].slice(0, 3)) + '</button>';
@@ -349,15 +356,15 @@
     $('pick-months').innerHTML = h;
   }
   $('jump').onclick = function () { pickYear = T.fromDn(state.cur).y; renderPicker(); $('picker').showModal(); };
-  $('pick-prev').onclick = function () { pickYear = Math.max(T.MIN_YEAR, pickYear - 1); renderPicker(); };
-  $('pick-next').onclick = function () { pickYear = Math.min(T.MAX_YEAR, pickYear + 1); renderPicker(); };
+  [['pick-prev10', -10], ['pick-prev', -1], ['pick-next', 1], ['pick-next10', 10]].forEach(function (b) {
+    $(b[0]).onclick = function () { pickYear = Math.max(T.MIN_YEAR, Math.min(T.MAX_YEAR, pickYear + b[1])); renderPicker(); };
+  });
   $('pick-months').onclick = function (e) {
     var b = e.target.closest('[data-m]'); if (!b) return;
     $('picker').close(); goMonth(pickYear, +b.dataset.m); window.scrollTo(0, 0);
   };
   $('pick-today').onclick = function () { $('picker').close(); go(today); };
   $('pick-close').onclick = function () { $('picker').close(); };
-  $('picker').addEventListener('click', function (e) { if (e.target === this) this.close(); });
   function setView(v) { state.view = v; pref('view', v); render(); window.scrollTo(0, 0); }
 
   /* ---------- events ---------- */
@@ -376,7 +383,10 @@
     var d = $('day-sheet'); if (!d.open) d.showModal();
     d.scrollTop = 0;
   }
-  $('day-sheet').addEventListener('close', function () { state.sheet = null; render(); });
+  $('day-sheet').addEventListener('close', function () {   // focus goes back to the day it showed
+    var n = state.sheet; state.sheet = null; render();
+    var c = document.querySelector('#main .cell[data-n="' + n + '"], #main .wrow[data-n="' + n + '"]'); if (c) c.focus({ preventScroll: true });
+  });
   // notes save as you type
   function grow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 260) + 'px'; }
   document.addEventListener('input', function (e) {
@@ -388,8 +398,9 @@
   document.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.note) grow(e.target); });
   $('stats-btn').onclick = function () { renderStats(); $('stats').showModal(); };
   $('stats-close').onclick = function () { $('stats').close(); };
-  $('stats').addEventListener('click', function (e) { if (e.target === this) this.close(); });
-  $('day-sheet').addEventListener('click', function (e) { if (e.target === this) this.close(); });   // tap outside
+  ['picker', 'stats', 'day-sheet', 'symbols'].forEach(function (id) {   // a tap outside a dialog closes it
+    $(id).addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  });
   $('sheet-close').onclick = function () { $('day-sheet').close(); };
   $('sheet-prev').onclick = function () { openSheet(Math.max(MIN, state.sheet - 1)); };
   $('sheet-next').onclick = function () { openSheet(Math.min(MAX, state.sheet + 1)); };
@@ -418,7 +429,7 @@
     if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
   }, { passive: true });
   document.addEventListener('keydown', function (e) {
-    if ($('symbols').open || $('day-sheet').open) return;
+    if (document.querySelector('dialog[open]')) return;
     if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
   });
 
