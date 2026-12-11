@@ -49,8 +49,8 @@
   // Years fixed from published festival dates.
   var KNOWN = { 2000: 1, 2001: 0, 2002: 2, 2003: 0, 2004: 2, 2005: 1, 2006: 0, 2007: 2, 2008: 0, 2009: 1, 2010: 2,
     2011: 0, 2012: 2, 2013: 0, 2014: 0, 2015: 2, 2016: 1, 2017: 0, 2018: 2, 2019: 0, 2020: 1, 2021: 2, 2022: 0,
-    2023: 2, 2024: 0, 2025: 1, 2026: 2 };
-  var KNOWN_MIN = 2000, KNOWN_MAX = 2026;
+    2023: 2, 2024: 0, 2025: 1, 2026: 2, 2027: 0 };
+  var KNOWN_MIN = 2000, KNOWN_MAX = 2027;   // add each year once its holy days are published (CLAUDE.md)
   var ANCHOR_Y = 2025, ANCHOR = dn(2024, 12, 1);   // 1st waxing of month 1, lunar year 2025
   var THRESH = 0.47;                               // calibrated on 2000-2026, see test.js
   var EPOCH = 1850;                                // earliest computed year
@@ -289,5 +289,5 @@
   root.ThaiCal = { dn: dn, fromDn: fromDn, key: key, keyOf: keyOf, info: info, lunar: lunar, lunarDay: lunarDay, yearType: yearType,
     yearStart: yearStart, holidays: holidays, names: N, lunarEn: lunarEn, lunarTh: lunarTh, moonPhase: moonPhase, kNear: kNear,
     chineseNewYear: chineseNewYear, vegetarianStart: vegetarianStart, _lag: lag, _rule: rule, KNOWN: KNOWN, MIN_YEAR: 1900, MAX_YEAR: 2150,
-    reliable: function (y) { return y >= 1950 && y <= 2100; }, official: function (y) { return y >= KNOWN_MIN && y <= KNOWN_MAX + 1; } };
+    reliable: function (y) { return y >= 1950 && y <= 2100; }, official: function (y) { return y >= KNOWN_MIN && y <= KNOWN_MAX; } };
 })(typeof window !== 'undefined' ? window : globalThis);

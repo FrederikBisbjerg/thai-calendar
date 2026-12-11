@@ -15,6 +15,16 @@ Opt-in pre-push hook: `npm run hooks:install`.
 - A new app file joins the `cp` deploy line in `.github/workflows/ci.yml`; a new script also joins `FILES` in `sw.js`
   (bump `CACHE`), the `<script>` tags in `index.html` and `npm run check`. `test.js` checks the deploy line.
 - Notes live only in the browser: never change the key `thaical.v1` or its format without an import path for old backups.
+- `index.html` carries a CSP meta tag made with `cspMetaTag(buildCsp({ 'style-src': ["'unsafe-inline'"] }))` from
+  `~/dev/project-template` `src/lib/security-headers.ts` (GitHub Pages sends no headers). It enforces: a new source
+  (a font, an image host, a fetch) needs a matching directive, tested in a browser before it ships.
+
+## Yearly step (each autumn)
+
+When the Bank of Thailand publishes next year's financial-institution holidays (notice in August), add the year to
+`KNOWN` in `thaical.js` (with `KNOWN_MAX`) and its Makha, Visakha and Asalha Bucha dates to `test.js`, with the source
+in a comment. Add Loy Krathong only from a published date. `official(y)` then covers that year; `npm run check` must
+still pass the rule loop to `KNOWN_MAX`. 2027: notice No. 37/2569, 17 Aug 2026; Loy Krathong 2027 not yet published.
 
 ## Shared helpers (search here before writing one)
 
@@ -45,5 +55,9 @@ Export is the backup file (the share sheet on phones, a download elsewhere). Imp
 A push to `main` runs `ci`: `check`, then `deploy` (only if the check passed) publishes the files on the `cp` line in
 `.github/workflows/ci.yml` to https://frederikbisbjerg.github.io/thai-calendar/ (decision 0002). Pages source is
 "GitHub Actions"; read it with `gh api repos/FrederikBisbjerg/thai-calendar/pages` (`build_type` must be `workflow`).
-Check after a deploy: SHA-256 of the live files equals `origin/main`, and `/test.js` returns 404. The service worker
-fetches network first, so a phone gets a new version at its next visit with a connection.
+Check after a deploy: SHA-256 of the live files equals `origin/main`, and `/test.js` returns 404.
+
+Service worker (`sw.js`): network first, so a phone with a good connection gets a new version at once. With a cached
+copy, that copy answers when the network fails or has not replied within 3 s, and then at once for the rest of that
+start (30 s); the late reply still refreshes the cache, so the update shows at the next start. Bump `CACHE` with any
+change to `sw.js` or `FILES`.
