@@ -9,6 +9,7 @@ Day notes and the activity log live only in the browser's localStorage (key `tha
 import checked only that `acts` was a list, so a bad file was saved and then broke the app at every start.
 Frederik opens the app from the home-screen icon (his answer, 11 Dec 2026), so Safari's seven-day removal for sites
 in a tab does not apply; the routes left are cleared site data, a new or reset phone, and a bad import.
+Asked for a safety export on the phone before this went live, he answered "Skip it, merge anyway" (11 Dec 2026).
 
 ## Decision
 
