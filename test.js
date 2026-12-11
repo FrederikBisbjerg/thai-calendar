@@ -20,6 +20,19 @@ const others = [['Makha Bucha', '2020-02-08', '2021-02-26', '2022-02-16', '2023-
   ['Vegetarian Festival (day 1', '2023-10-15', '2024-10-03', '2025-10-21']];
 for (const [name, ...dates] of others) for (const d of dates) eq(name + ' ' + d, hol(+d.slice(0, 4), name), d);
 
+// Deploy list (the cp line in ci.yml) covers every file the service worker caches and the page loads, and nothing else
+const fs = require('fs'), here = (f) => __dirname + '/' + f;
+const cp = fs.readFileSync(here('.github/workflows/ci.yml'), 'utf8').match(/cp -R (.+) _site\//);
+const site = cp ? cp[1].trim().split(/\s+/) : [];
+const deployed = (f) => site.some((s) => f === s || f.startsWith(s + '/'));
+const cached = JSON.parse(fs.readFileSync(here('sw.js'), 'utf8').match(/var FILES = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+const loaded = [...fs.readFileSync(here('index.html'), 'utf8').matchAll(/(?:src|href)="([^"#:]+)"/g)].map((m) => m[1]);
+const icons = JSON.parse(fs.readFileSync(here('manifest.webmanifest'), 'utf8')).icons.map((i) => i.src);
+eq('deploy list found in ci.yml', site.length > 0, true);
+for (const s of site) eq('deploy list entry exists: ' + s, fs.existsSync(here(s)), true);
+for (const f of ['index.html', 'sw.js', ...cached.filter((f) => f !== './'), ...loaded, ...icons]) eq('deployed: ' + f, deployed(f) && fs.existsSync(here(f)), true);
+for (const f of ['test.js', 'package.json', 'CLAUDE.md', 'scripts', 'docs', 'tools']) eq('not deployed: ' + f, deployed(f), false);
+
 // Calibration: lag of real full moons behind the calendar, per year, with known type
 // The rule alone must reproduce every known year type, and the walk from 1850 must land on the anchor
 for (let y = 2000; y <= 2026; y++) eq('rule ' + y, T._rule(y, T.yearStart(y)), T.KNOWN[y]);
