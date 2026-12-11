@@ -52,6 +52,5 @@ for (let y = 1900; y <= 2150; y++) {
 console.log('full-moon day offsets (real - calendar), 1900-2150:', JSON.stringify(counts));
 if (worst > 2) { fail++; console.log('FAIL drift', worst); }
 const seq = []; for (let y = 2027; y <= 2040; y++) seq.push(y + ':' + T.yearType(y)); console.log('predicted types', seq.join(' '));
-eq('proof only, reverted in the next commit: deploy must wait for this failing check', 1, 2);
 console.log(fail ? fail + ' FAILED' : 'all checks passed');
 process.exitCode = fail ? 1 : 0;
