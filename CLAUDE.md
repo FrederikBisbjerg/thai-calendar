@@ -23,6 +23,7 @@ Opt-in pre-push hook: `npm run hooks:install`.
   (a font, an image host, a fetch) needs a matching directive, tested in a browser before it ships.
 - Gold text uses `--gold-text` (5:1 or better); `--gold` is for borders, the moon ring and frames only. Every control is
   at least 44x44 px. A new colour pair, control state or dialog gets a line in `ui-check.json` (decision 0003).
+- A UI change is looked at on phone widths 360, 390 and 430 px, in English and in Thai, before it ships.
 
 ## Yearly step (each autumn)
 
@@ -41,6 +42,7 @@ still pass the rule loop to `KNOWN_MAX`. 2027: notice No. 37/2569, 17 Aug 2026; 
 | `ThaiStore.clean(d)` | `store.js` | Repairs stored data at start: drops broken entries, counts them, keeps the rest |
 | `ThaiStore.hasData(d)`, `backupDue(last, now, has)` | `store.js` | Backup reminder after 30 days |
 | `ThaiCal.key(y, m, d)`, `keyOf(n)` | `thaical.js` | Day key `YYYY-MM-DD` |
+| `ThaiCal.names.softHyphens(s)` | `thaical.js` | Break points for long English words in month cells (`syllablesEn`; `test.js` lists any word missing) |
 
 ## Storage (localStorage, this origin only)
 
