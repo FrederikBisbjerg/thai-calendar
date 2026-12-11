@@ -52,5 +52,37 @@ for (let y = 1900; y <= 2150; y++) {
 console.log('full-moon day offsets (real - calendar), 1900-2150:', JSON.stringify(counts));
 if (worst > 2) { fail++; console.log('FAIL drift', worst); }
 const seq = []; for (let y = 2027; y <= 2040; y++) seq.push(y + ':' + T.yearType(y)); console.log('predicted types', seq.join(' '));
+
+// Notes storage (store.js): a backup file is checked in full; stored data is repaired, never thrown away
+require('./store.js');
+const S = globalThis.ThaiStore;
+const acts = [{ id: 'pray', icon: '🙏', name: 'Praying' }, { id: 'c1', icon: '🙂', name: 'Mine' }];
+const good = { v: 2, acts, log: { '2026-12-01': ['pray', 'c1'] }, notes: { '2026-12-01': 'Temple at 7' } };
+const ok = S.validate(JSON.parse(JSON.stringify(good)));
+eq('good export passes', ok.ok, true);
+eq('good export unchanged', JSON.stringify(ok.data), JSON.stringify(good));
+// the three bad files reproduced on 11 Dec 2026: each was saved, then broke the app at start
+eq('log value a number', S.validate({ v: 2, acts, log: { '2026-12-01': 5 } }).ok, false);
+eq('log value an object', S.validate({ v: 2, acts, log: { '2026-12-01': {} } }).ok, false);
+eq('null in acts', S.validate({ v: 2, acts: [null], log: {} }).ok, false);
+eq('not an object', S.validate([good]).ok, false);
+eq('log missing', S.validate({ acts }).ok, false);
+eq('id in log not a string', S.validate({ acts, log: { '2026-12-01': [7] } }).ok, false);
+eq('note not a string', S.validate({ acts, log: {}, notes: { '2026-12-01': 7 } }).ok, false);
+eq('note too long', S.validate({ acts, log: {}, notes: { '2026-12-01': 'x'.repeat(S.NOTE_MAX + 1) } }).ok, false);
+eq('note at the limit', S.validate({ acts, log: {}, notes: { '2026-12-01': 'x'.repeat(S.NOTE_MAX) } }).ok, true);
+eq('key not a day', S.validate(JSON.parse('{"acts":[],"log":{"__proto__":["pray"]}}')).ok, false);
+eq('old file without notes or v', JSON.stringify(S.validate({ acts, log: {} }).data), JSON.stringify({ v: 1, acts, log: {}, notes: {} }));
+const fixed = S.clean({ v: 2, acts: [acts[0], null, { id: 3 }], log: { '2026-12-01': ['pray', 5], '2026-12-02': 9, x: ['pray'] }, notes: { '2026-12-01': 'a', '2026-12-02': {} } });
+eq('clean keeps the good part', JSON.stringify(fixed.data), JSON.stringify({ v: 2, acts: [acts[0]], log: { '2026-12-01': ['pray'] }, notes: { '2026-12-01': 'a' } }));
+eq('clean counts what it dropped', fixed.dropped, 6);
+eq('clean of good data drops nothing', S.clean(good).dropped, 0);
+eq('clean of unreadable data', S.clean(null), null);
+eq('clean of a number', S.clean(5), null);
+const now = Date.parse('2026-12-11T12:00:00Z'), day = 86400000;
+eq('reminder: never exported', S.backupDue(null, now, true), true);
+eq('reminder: exported 10 days ago', S.backupDue(new Date(now - 10 * day).toISOString(), now, true), false);
+eq('reminder: exported 31 days ago', S.backupDue(new Date(now - 31 * day).toISOString(), now, true), true);
+eq('reminder: nothing to lose', S.backupDue(null, now, S.hasData({ log: {}, notes: {} })), false);
 console.log(fail ? fail + ' FAILED' : 'all checks passed');
 process.exitCode = fail ? 1 : 0;

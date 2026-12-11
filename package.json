@@ -4,7 +4,7 @@
   "private": true,
   "description": "Thai lunar calendar PWA: plain JavaScript, no dependencies, no build step.",
   "scripts": {
-    "check": "node --check app.js && node --check thaical.js && node --check sw.js && node test.js",
+    "check": "node --check app.js && node --check thaical.js && node --check store.js && node --check sw.js && node test.js",
     "hooks:install": "git config core.hooksPath scripts/hooks"
   }
 }
