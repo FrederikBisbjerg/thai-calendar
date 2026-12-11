@@ -147,6 +147,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
 .hint { font-size: 14px; color: var(--muted); }
 .backup { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* Message bar: failed save, unreadable data, backup reminder */
+.msg { margin: 10px max(8px, calc(50% - 272px)) 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); border-left: 4px solid var(--gold); }
+.msg.warn { background: var(--red-soft); border-left-color: var(--red); }
+.msg[hidden] { display: none; }
+.msg p { flex: 1; margin: 0; font-size: 15px; }
+
 /* Month agenda */
 .agenda { margin-top: 14px; }
 .agenda h3 { margin: 0 2px 6px; font-size: 14.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var T = window.ThaiCal, N = T.names;
+  var T = window.ThaiCal, N = T.names, Store = window.ThaiStore;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -18,27 +18,43 @@
   var VERSION = 2, ADDED_V2 = ['cake', 'wine'];
   var DEFAULTS_TH = { pray: 'สวดมนต์', fast: 'ถือศีลอด', veg: 'กินมังสวิรัติ', party: 'ปาร์ตี้', gym: 'ออกกำลังกาย', cake: 'วันเกิด', wine: 'ดื่มไวน์' };
   var data = { v: VERSION, acts: DEFAULTS.slice(), log: {}, notes: {} };
-  try {
-    var saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && Array.isArray(saved.acts)) {
-      data = { v: saved.v || 1, acts: saved.acts, log: saved.log || {}, notes: saved.notes || {} };
+  var startBad = false;   // stored data could not be read in full; the raw copy is kept under thaical.v1.bad
+  var raw = pref('');
+  if (raw) {
+    var parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) { /* unreadable */ }
+    var got = Store.clean(parsed);
+    if (!got || got.dropped) { startBad = true; pref('bad', raw); }
+    if (got) {
+      data = got.data;
       if (data.v < 2) {   // symbols added later: give them to existing users once
         DEFAULTS.forEach(function (d) {
           if (ADDED_V2.indexOf(d.id) >= 0 && !data.acts.some(function (a) { return a.id === d.id || a.icon === d.icon; })) data.acts.push(d);
         });
         data.v = VERSION;
-        try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e2) { /* ignore */ }
+        pref('', JSON.stringify(data));
       }
     }
-  } catch (e) { /* first run or storage blocked */ }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) { /* ignore */ } }
+  }
+  var saveWarned = false;
+  function save() {
+    if (pref('', JSON.stringify(data))) { if (msgKind === 'save') showMsg(''); return true; }
+    showMsg('save');
+    if (!saveWarned) { saveWarned = true; alert(S.saveFail); }   // once: the bar can sit behind an open dialog
+    return false;
+  }
   function actsOn(k) {
     var ids = data.log[k] || [];
     return data.acts.filter(function (a) { return ids.indexOf(a.id) >= 0; });
   }
+  // Read (v omitted), write (string, returns true when stored) or remove (null) thaical.v1.<k>; k '' is the data itself.
   function pref(k, v) {
-    try { if (v === undefined) return localStorage.getItem(STORE + '.' + k); localStorage.setItem(STORE + '.' + k, v); } catch (e) { /* ignore */ }
-    return null;
+    var key = STORE + (k ? '.' + k : '');
+    try {
+      if (v === undefined) return localStorage.getItem(key);
+      if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v);
+      return true;
+    } catch (e) { return v === undefined ? null : false; }
   }
 
   /* ---------- language ---------- */
@@ -60,6 +76,12 @@
       exp: 'Export backup', imp: 'Import backup',
       confirmDel: function (n, c) { return 'Delete “' + n + '”? It is used on ' + c + ' day' + (c > 1 ? 's' : '') + ' and will be removed from them.'; },
       confirmImp: 'Replace everything on this device with the backup?', badFile: 'That file is not a Thai Calendar backup.',
+      saveFail: 'Could not save on this device. Export a backup now.',
+      badStart: 'Some saved data could not be read. The app kept a copy and shows what it could read.',
+      remind: function (d) { return d ? 'Last backup ' + d + '. Your notes live only on this device: export a new backup.' : 'No backup yet. Your notes live only on this device: export a backup.'; },
+      lastBackup: function (d) { return 'Last backup: ' + (d || 'never'); },
+      kept: 'storage protected', notKept: 'storage not protected, the browser may clear it',
+      undoImp: 'Undo last import', confirmUndo: 'Go back to the data from before the last import?',
       prev: 'Previous', next: 'Next', close: 'Close', jump: 'Choose month and year', note: 'Note', notePh: 'Write something about this day…', statsOpen: 'Monthly statistics', days: 'Days marked', inYear: 'Whole year', noStats: 'Nothing marked yet.', prevYear: 'Previous year', nextYear: 'Next year', appTitle: 'Thai Calendar'
     },
     th: {
@@ -77,6 +99,12 @@
       exp: 'สำรองข้อมูล', imp: 'กู้คืนข้อมูล',
       confirmDel: function (n, c) { return 'ต้องการลบ “' + n + '” หรือไม่ สัญลักษณ์นี้ถูกใช้อยู่ ' + c + ' วัน และจะถูกลบออกจากวันเหล่านั้นด้วย'; },
       confirmImp: 'ต้องการแทนที่ข้อมูลทั้งหมดในเครื่องนี้ด้วยข้อมูลสำรองหรือไม่', badFile: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองข้อมูลของปฏิทินไทย',
+      saveFail: 'บันทึกข้อมูลในเครื่องนี้ไม่ได้ กรุณาสำรองข้อมูลตอนนี้',
+      badStart: 'อ่านข้อมูลที่บันทึกไว้บางส่วนไม่ได้ แอปเก็บสำเนาไว้และแสดงส่วนที่อ่านได้',
+      remind: function (d) { return (d ? 'สำรองข้อมูลล่าสุด ' + d + ' ' : 'ยังไม่เคยสำรองข้อมูล ') + 'บันทึกของคุณอยู่ในเครื่องนี้เท่านั้น กรุณาสำรองข้อมูล'; },
+      lastBackup: function (d) { return 'สำรองข้อมูลล่าสุด: ' + (d || 'ยังไม่เคย'); },
+      kept: 'พื้นที่จัดเก็บได้รับการปกป้อง', notKept: 'พื้นที่จัดเก็บไม่ได้รับการปกป้อง เบราว์เซอร์อาจลบข้อมูลได้',
+      undoImp: 'ยกเลิกการกู้คืนครั้งล่าสุด', confirmUndo: 'ต้องการกลับไปใช้ข้อมูลก่อนการกู้คืนครั้งล่าสุดหรือไม่',
       prev: 'ก่อนหน้า', next: 'ถัดไป', close: 'ปิด', jump: 'เลือกเดือนและปี', note: 'บันทึก', notePh: 'เขียนบันทึกสำหรับวันนี้…', statsOpen: 'สถิติประจำเดือน', days: 'จำนวนวัน', inYear: 'ทั้งปี', noStats: 'ยังไม่มีการบันทึก', prevYear: 'ปีก่อนหน้า', nextYear: 'ปีถัดไป', appTitle: 'ปฏิทินไทย'
     }
   };
@@ -287,6 +315,8 @@
     $('sheet-full').textContent = S.openFull; $('sym-title').textContent = S.symTitle;
     $('new-name').placeholder = S.namePh; $('add-sym').textContent = S.add; $('sym-hint').textContent = S.hint;
     $('export').textContent = S.exp; $('import-label').textContent = S.imp;
+    $('undo-import').textContent = S.undoImp; $('msg-export').textContent = S.exp; $('msg-close').setAttribute('aria-label', S.close);
+    if (msgKind) showMsg(msgKind);
   }
 
   function go(n) { state.cur = Math.max(MIN, Math.min(MAX, n)); render(); }
@@ -394,6 +424,9 @@
     $('sym-list').innerHTML = data.acts.map(function (a) {
       return '<li><span>' + esc(a.icon) + '</span><b>' + esc(actName(a)) + '</b><button type="button" class="del" data-del="' + esc(a.id) + '">' + S.del + '</button></li>';
     }).join('') || '<li><b style="color:var(--muted)">' + S.none + '</b></li>';
+    var last = pref('lastExport');
+    $('backup-info').textContent = S.lastBackup(last ? fmtDay(new Date(last)) : '') + (persisted === null ? '' : ' · ' + (persisted ? S.kept : S.notKept));
+    $('undo-import').hidden = !pref('prev');
   }
   $('sym-close').onclick = function () { $('symbols').close(); };
   $('sym-list').onclick = function (e) {
@@ -415,28 +448,82 @@
   };
   $('new-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('add-sym').click(); } });
   $('new-icon').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('new-name').focus(); } });
-  $('export').onclick = function () {
+  /* ---------- backup: export, import, undo ---------- */
+  function fmtDay(t) {   // 11 Dec 2026 / 11 ธ.ค. 2569
+    return t.getDate() + ' ' + (TH ? MONTHS_TH_SHORT[t.getMonth()] : N.monthsEn[t.getMonth()].slice(0, 3)) + ' ' + (t.getFullYear() + (TH ? 543 : 0));
+  }
+  function exported(t) {
+    pref('lastExport', t.toISOString());
+    if (msgKind === 'remind') showMsg('');
+    if ($('symbols').open) renderSymbols();
+  }
+  function download(json, name, t) {
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
-    a.download = 'thai-calendar-backup.json'; a.click();
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    a.download = name; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  };
+    exported(t);
+  }
+  // Phones and tablets get the share sheet (Save to Files on iOS, where a download link fails in a home-screen app);
+  // other browsers download the file.
+  function exportBackup() {
+    var t = new Date(), json = JSON.stringify(data, null, 1);
+    var name = 'thai-calendar-backup-' + T.key(t.getFullYear(), t.getMonth() + 1, t.getDate()) + '.json';
+    var file = typeof File === 'function' ? new File([json], name, { type: 'application/json' }) : null;
+    if (file && navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () { exported(t); }, function (e) {
+        if (!e || e.name !== 'AbortError') download(json, name, t);
+      });
+    } else download(json, name, t);
+  }
+  $('export').onclick = exportBackup;
+  $('msg-export').onclick = exportBackup;
   $('import').onchange = function () {
     var f = this.files[0]; if (!f) return;
     var r = new FileReader();
     r.onload = function () {
-      try {
-        var d = JSON.parse(r.result);
-        if (!Array.isArray(d.acts) || typeof d.log !== 'object') throw 0;
-        if (!confirm(S.confirmImp)) return;
-        data = { v: d.v || 1, acts: d.acts, log: d.log || {}, notes: (d.notes && typeof d.notes === 'object') ? d.notes : {} }; save(); renderSymbols(); render();
-      } catch (e) { alert(S.badFile); }
+      var d = null;
+      try { d = JSON.parse(r.result); } catch (e) { /* not JSON */ }
+      var res = Store.validate(d);
+      if (!res.ok) return alert(S.badFile);
+      if (!confirm(S.confirmImp)) return;
+      if (!pref('prev', JSON.stringify(data))) return showMsg('save');   // no copy of the old data, no import
+      data = res.data; save(); renderSymbols(); render();
     };
     r.readAsText(f); this.value = '';
   };
+  $('undo-import').onclick = function () {
+    var got = null;
+    try { got = Store.clean(JSON.parse(pref('prev') || 'null')); } catch (e) { /* unreadable copy */ }
+    if (!got || !confirm(S.confirmUndo)) return;
+    data = got.data;
+    if (save()) pref('prev', null);
+    renderSymbols(); render();
+  };
+
+  /* ---------- messages: failed save, unreadable data, backup reminder ---------- */
+  var msgKind = '';
+  function showMsg(kind) {   // '' hides the bar
+    msgKind = kind;
+    var last = pref('lastExport');
+    $('msg').hidden = !kind;
+    $('msg').className = 'msg' + (kind === 'remind' ? '' : ' warn');
+    $('msg-text').textContent = kind === 'save' ? S.saveFail : kind === 'bad' ? S.badStart : kind ? S.remind(last ? fmtDay(new Date(last)) : '') : '';
+  }
+  $('msg-close').onclick = function () { showMsg(''); };
+
+  // Ask the browser to keep this site's storage; the symbols dialog shows the answer.
+  var persisted = null;
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persisted().then(function (p) { return p || navigator.storage.persist(); }).then(function (p) {
+      persisted = !!p; if ($('symbols').open) renderSymbols();
+    }, function () { /* not available */ });
+  }
 
   applyLang();
   render();
+  if (startBad) showMsg('bad');
+  else if (Store.backupDue(pref('lastExport'), Date.now(), Store.hasData(data))) showMsg('remind');
   // keep "today" right when the app is reopened on another day
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
