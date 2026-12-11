@@ -7,6 +7,8 @@ Date: 11 Dec 2026. Status: accepted (Frederik, 11 Dec 2026: option A of the corr
 Day notes and the activity log live only in the browser's localStorage (key `thaical.v1`). The 11 Dec 2026 audit
 (TC-D1, TC-D2) found three silent routes to loss: a failed save was ignored, nothing reminded to export, and an
 import checked only that `acts` was a list, so a bad file was saved and then broke the app at every start.
+Frederik opens the app from the home-screen icon (his answer, 11 Dec 2026), so Safari's seven-day removal for sites
+in a tab does not apply; the routes left are cleared site data, a new or reset phone, and a bad import.
 
 ## Decision
 
