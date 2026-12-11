@@ -1,13 +1,15 @@
-# The check gate: `npm run check` (syntax of the three scripts, then test.js) on every push and pull request.
-# No dependencies and no secrets. Public repo, so Actions minutes are free; a run takes well under a minute.
+# The check gate: `npm run check` (syntax of the scripts, then test.js) on every push and pull request.
+# Deploy: a push to main that passes the check publishes the app files (only those) to GitHub Pages.
+# Pages source is "GitHub Actions" (decision 0002). No dependencies and no secrets. Public repo, so minutes are free.
 name: ci
 on:
   pull_request:
   push:
     branches: ['**']
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # Push and pull-request runs of one branch do not cancel each other; on main nothing is cancelled mid-deploy.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
@@ -20,3 +22,24 @@ jobs:
         with:
           node-version: 22
       - run: npm run check
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # The deploy list: test.js checks that it covers every file sw.js caches and the page loads.
+      - run: mkdir _site && cp -R index.html styles.css app.js thaical.js store.js sw.js manifest.webmanifest icons _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

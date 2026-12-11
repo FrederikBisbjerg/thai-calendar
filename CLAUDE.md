@@ -12,7 +12,8 @@ Opt-in pre-push hook: `npm run hooks:install`.
 ## Hard rules
 
 - No dependencies, no build step. New files are plain JavaScript with JSDoc and `// @ts-check` (decision 0001).
-- A new script file joins `FILES` in `sw.js` (and bump `CACHE`), the `<script>` tags in `index.html` and `npm run check`.
+- A new app file joins the `cp` deploy line in `.github/workflows/ci.yml`; a new script also joins `FILES` in `sw.js`
+  (bump `CACHE`), the `<script>` tags in `index.html` and `npm run check`. `test.js` checks the deploy line.
 - Notes live only in the browser: never change the key `thaical.v1` or its format without an import path for old backups.
 
 ## Shared helpers (search here before writing one)
@@ -41,6 +42,8 @@ Export is the backup file (the share sheet on phones, a download elsewhere). Imp
 
 ## Deploy
 
-GitHub Pages serves branch `main`, folder `/`, at https://frederikbisbjerg.github.io/thai-calendar/; a push to `main`
-is live within minutes. Check after a deploy: SHA-256 of the live files equals `origin/main`. The service worker fetches
-network first, so a phone gets a new version at its next visit with a connection.
+A push to `main` runs `ci`: `check`, then `deploy` (only if the check passed) publishes the files on the `cp` line in
+`.github/workflows/ci.yml` to https://frederikbisbjerg.github.io/thai-calendar/ (decision 0002). Pages source is
+"GitHub Actions"; read it with `gh api repos/FrederikBisbjerg/thai-calendar/pages` (`build_type` must be `workflow`).
+Check after a deploy: SHA-256 of the live files equals `origin/main`, and `/test.js` returns 404. The service worker
+fetches network first, so a phone gets a new version at its next visit with a connection.
