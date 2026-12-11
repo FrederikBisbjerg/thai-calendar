@@ -1,0 +1,246 @@
+{
+  "contrast": {
+    "css": [
+      "styles.css"
+    ],
+    "themes": [
+      {
+        "name": "light"
+      },
+      {
+        "name": "dark",
+        "media": "prefers-color-scheme: dark"
+      }
+    ],
+    "pairs": [
+      {
+        "text": "--ink",
+        "on": [
+          "--bg",
+          "--card",
+          "--line",
+          "--gold-soft",
+          "--red-soft",
+          "--obs-soft"
+        ]
+      },
+      {
+        "text": "--muted",
+        "on": [
+          "--bg",
+          "--card",
+          "--gold-soft",
+          "--red-soft",
+          "--obs-soft"
+        ]
+      },
+      {
+        "text": "--gold-text",
+        "on": [
+          "--bg",
+          "--card",
+          "--gold-soft",
+          "--red-soft",
+          "--obs-soft"
+        ]
+      },
+      {
+        "text": "--red",
+        "on": [
+          "--bg",
+          "--card",
+          "--red-soft"
+        ]
+      },
+      {
+        "text": "--obs",
+        "on": [
+          "--bg",
+          "--card",
+          "--red-soft"
+        ]
+      },
+      {
+        "text": "--today-ink",
+        "on": [
+          "--today-bg"
+        ],
+        "what": "today's date"
+      },
+      {
+        "text": "--brand-ink",
+        "on": [
+          "--brand"
+        ],
+        "what": "header text, solid pills, chosen month"
+      },
+      {
+        "text": "--brand-ink",
+        "on": [
+          "rgba(255, 255, 255, .14)"
+        ],
+        "over": "--brand",
+        "what": "header arrows"
+      },
+      {
+        "text": "color-mix(in srgb, var(--brand-ink) 85%, transparent)",
+        "on": [
+          "rgba(0, 0, 0, .22)"
+        ],
+        "over": "--brand",
+        "what": "view buttons, not chosen"
+      },
+      {
+        "text": "#6b1320",
+        "on": [
+          "--brand-ink"
+        ],
+        "what": "chosen view button"
+      },
+      {
+        "text": "--gold-text",
+        "on": [
+          "--bg",
+          "--card"
+        ],
+        "min": 3,
+        "what": "note field focus ring"
+      },
+      {
+        "text": "--sel",
+        "on": [
+          "--card",
+          "--red-soft"
+        ],
+        "min": 3,
+        "what": "chosen day outline"
+      }
+    ]
+  },
+  "tapSize": {
+    "serve": ".",
+    "widths": [
+      360,
+      390
+    ],
+    "height": 800,
+    "states": [
+      {
+        "name": "month"
+      },
+      {
+        "name": "week",
+        "localStorage": {
+          "thaical.v1.view": "week"
+        }
+      },
+      {
+        "name": "day",
+        "localStorage": {
+          "thaical.v1.view": "day"
+        }
+      },
+      {
+        "name": "day sheet",
+        "steps": [
+          {
+            "click": ".cell:not(.other)"
+          }
+        ]
+      },
+      {
+        "name": "picker",
+        "steps": [
+          {
+            "click": "#jump"
+          }
+        ]
+      },
+      {
+        "name": "statistics",
+        "steps": [
+          {
+            "click": "#stats-btn"
+          }
+        ]
+      },
+      {
+        "name": "symbols",
+        "localStorage": {
+          "thaical.v1.view": "day"
+        },
+        "steps": [
+          {
+            "click": "[data-act=symbols]"
+          }
+        ]
+      },
+      {
+        "name": "backup reminder",
+        "localStorage": {
+          "thaical.v1": "{\"v\":2,\"acts\":[{\"id\":\"pray\",\"icon\":\"🙏\",\"name\":\"Praying\"},{\"id\":\"gym\",\"icon\":\"🏋️\",\"name\":\"Gym\"}],\"log\":{\"2026-12-01\":[\"pray\"]},\"notes\":{\"2026-12-01\":\"a note\"}}"
+        }
+      },
+      {
+        "name": "symbols after an import",
+        "localStorage": {
+          "thaical.v1": "{\"v\":2,\"acts\":[{\"id\":\"pray\",\"icon\":\"🙏\",\"name\":\"Praying\"},{\"id\":\"gym\",\"icon\":\"🏋️\",\"name\":\"Gym\"}],\"log\":{\"2026-12-01\":[\"pray\"]},\"notes\":{\"2026-12-01\":\"a note\"}}",
+          "thaical.v1.prev": "{\"v\":2,\"acts\":[{\"id\":\"pray\",\"icon\":\"🙏\",\"name\":\"Praying\"},{\"id\":\"gym\",\"icon\":\"🏋️\",\"name\":\"Gym\"}],\"log\":{\"2026-12-01\":[\"pray\"]},\"notes\":{\"2026-12-01\":\"a note\"}}",
+          "thaical.v1.view": "day"
+        },
+        "steps": [
+          {
+            "click": "[data-act=symbols]"
+          }
+        ]
+      },
+      {
+        "name": "Thai month",
+        "localStorage": {
+          "thaical.v1.lang": "th"
+        }
+      },
+      {
+        "name": "Thai day sheet",
+        "localStorage": {
+          "thaical.v1.lang": "th"
+        },
+        "steps": [
+          {
+            "click": ".cell:not(.other)"
+          }
+        ]
+      },
+      {
+        "name": "Thai picker",
+        "localStorage": {
+          "thaical.v1.lang": "th"
+        },
+        "steps": [
+          {
+            "click": "#jump"
+          }
+        ]
+      },
+      {
+        "name": "Thai symbols",
+        "localStorage": {
+          "thaical.v1.lang": "th",
+          "thaical.v1.view": "day"
+        },
+        "steps": [
+          {
+            "click": "[data-act=symbols]"
+          }
+        ]
+      },
+      {
+        "name": "Thai backup reminder",
+        "localStorage": {
+          "thaical.v1": "{\"v\":2,\"acts\":[{\"id\":\"pray\",\"icon\":\"🙏\",\"name\":\"Praying\"},{\"id\":\"gym\",\"icon\":\"🏋️\",\"name\":\"Gym\"}],\"log\":{\"2026-12-01\":[\"pray\"]},\"notes\":{\"2026-12-01\":\"a note\"}}",
+          "thaical.v1.lang": "th"
+        }
+      }
+    ]
+  }
+}

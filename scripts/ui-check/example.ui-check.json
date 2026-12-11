@@ -1,0 +1,17 @@
+{
+  "contrast": {
+    "css": ["styles.css"],
+    "themes": [{ "name": "light" }, { "name": "dark", "media": "prefers-color-scheme: dark" }],
+    "pairs": [
+      { "text": "--ink", "on": ["--bg", "--card"] },
+      { "text": "--muted", "on": ["--bg", "--card"] },
+      { "text": "--accent-text", "on": ["--bg", "--card"] },
+      { "text": "--accent-text", "on": ["--card"], "min": 3, "what": "focus ring" }
+    ]
+  },
+  "tapSize": {
+    "serve": ".",
+    "widths": [360, 390],
+    "states": [{ "name": "start" }, { "name": "menu open", "steps": [{ "click": "#menu" }] }]
+  }
+}
