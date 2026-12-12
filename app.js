@@ -233,8 +233,8 @@
       h += '<button class="wrow' + (isPub(i) ? ' pub' : '') + (n === today ? ' today' : '') + '" data-n="' + n + '">' +
         '<span class="wdate" style="border-color:' + N.dayColors[d.wd][1] + '"><small>' + (TH ? DAYS_TH_SHORT[d.wd] : N.daysEn[d.wd].slice(0, 3)) + '</small><b>' + d.d + '</b><small>' + (TH ? N.daysEn[d.wd].slice(0, 3) : N.daysThShort[d.wd]) + '</small></span>' +
         '<span class="wbody"><span class="l">' + moonOfLunar(i.lunar, 16) + esc(lunarMain(i.lunar)) +
-        (i.phase ? ' · <b style="color:var(--gold)">' + S.wanPhra + '</b>' : '') + '</span>' +
-        i.holidays.map(function (x) { return '<div class="h" style="color:var(--' + (x.type === 'public' ? 'red' : x.type === 'buddhist' ? 'gold' : 'obs') + ')">' + esc(hName(x)) + '</div>'; }).join('') +
+        (i.phase ? ' · <b style="color:var(--gold-text)">' + S.wanPhra + '</b>' : '') + '</span>' +
+        i.holidays.map(function (x) { return '<div class="h" style="color:var(--' + (x.type === 'public' ? 'red' : x.type === 'buddhist' ? 'gold-text' : 'obs') + ')">' + esc(hName(x)) + '</div>'; }).join('') +
         (acts.length ? '<div class="a">' + acts.map(function (a) { return esc(a.icon); }).join(' ') + '</div>' : '') +
         (data.notes[i.key] ? '<div class="n">✎ ' + esc(data.notes[i.key]) + '</div>' : '') +
         '</span></button>';

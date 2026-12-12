@@ -6,7 +6,10 @@ Files: `thaical.js` (calendar engine, `globalThis.ThaiCal`), `store.js` (rules f
 `app.js` (UI), `sw.js` (service worker), `index.html`, `styles.css`, `manifest.webmanifest`, `icons/`, `tools/make_icons.py`,
 `test.js` (engine and storage checks), `docs/decisions/` (one decision per file).
 
-Check: `npm run check` (node syntax check of the scripts, then `node test.js`). CI runs it on every push and PR.
+Check: `npm run check` (node syntax check of the scripts, `node test.js`, then `npm run ui`). CI runs it on every push
+and PR. `npm run ui` reads `ui-check.json`: contrast of every text/ground pair in both themes (plain Node, also in CI),
+and tap size of every control at 360 and 390 px in English and Thai (headless Chrome, local only; skipped in CI).
+`scripts/ui-check/` is a copy from `project-template`: fix it there, then copy again.
 Opt-in pre-push hook: `npm run hooks:install`.
 
 ## Hard rules
@@ -18,6 +21,8 @@ Opt-in pre-push hook: `npm run hooks:install`.
 - `index.html` carries a CSP meta tag made with `cspMetaTag(buildCsp({ 'style-src': ["'unsafe-inline'"] }))` from
   `~/dev/project-template` `src/lib/security-headers.ts` (GitHub Pages sends no headers). It enforces: a new source
   (a font, an image host, a fetch) needs a matching directive, tested in a browser before it ships.
+- Gold text uses `--gold-text` (5:1 or better); `--gold` is for borders, the moon ring and frames only. Every control is
+  at least 44x44 px. A new colour pair, control state or dialog gets a line in `ui-check.json` (decision 0003).
 
 ## Yearly step (each autumn)
 
