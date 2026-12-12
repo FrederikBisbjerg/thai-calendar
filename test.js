@@ -87,5 +87,14 @@ eq('reminder: never exported', S.backupDue(null, now, true), true);
 eq('reminder: exported 10 days ago', S.backupDue(new Date(now - 10 * day).toISOString(), now, true), false);
 eq('reminder: exported 31 days ago', S.backupDue(new Date(now - 31 * day).toISOString(), now, true), true);
 eq('reminder: nothing to lose', S.backupDue(null, now, S.hasData({ log: {}, notes: {} })), false);
+// Month-cell labels: every English word of 7+ letters has break points (soft hyphens), 1990-2060
+eq('soft hyphens', T.names.softHyphens('Songkran Day'), 'Song\u00adkran Day');
+const unbroken = new Set();
+for (let y = 1990; y <= 2060; y++) for (const list of Object.values(T.holidays(y))) for (const x of list) {
+  const sub = /^Substitution day for (.+)$/.exec(x.en), label = sub ? sub[1].split(' – ')[0] : x.en.split(' – ')[0];
+  for (const w of T.names.softHyphens(label).split(/\s+/)) if (!w.includes('\u00ad') && w.replace(/[^A-Za-z]/g, '').length >= 7) unbroken.add(w);
+}
+eq('long label words without break points (add them to syllablesEn)', [...unbroken].join(' '), '');
+
 console.log(fail ? fail + ' FAILED' : 'all checks passed');
 process.exitCode = fail ? 1 : 0;

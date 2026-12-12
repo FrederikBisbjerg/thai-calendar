@@ -120,7 +120,11 @@
     return TH && d && d.name === a.name ? DEFAULTS_TH[a.id] : a.name;
   }
   function hName(x) { return TH ? x.th : x.en; }
-  function hShort(x) { return TH ? x.th.split(' (')[0].split(' / ')[0] : x.en.split(' – ')[0]; }
+  function hShort(x) {   // cell label: the first part of the name; a substitution day names its holiday
+    if (TH) return x.th.split(' (')[0].split(' / ')[0];
+    var sub = /^Substitution day for (.+)$/.exec(x.en);
+    return N.softHyphens(sub ? sub[1].split(' – ')[0] + ' (sub.)' : x.en.split(' – ')[0]);
+  }
   function lunarPlainTh(l) { return (l.waxing ? 'ขึ้น ' : 'แรม ') + l.kham + ' ค่ำ เดือน ' + (l.month === 88 ? '8 หลัง' : l.month); }
   function lunarMain(l) { return TH ? lunarPlainTh(l) : T.lunarEn(l); }
   function lunarSub(l) { return TH ? T.lunarEn(l) : T.lunarTh(l); }
@@ -157,10 +161,9 @@
     return i.holidays.slice().sort(function (a, b) { return order[a.type] - order[b.type]; })[0];
   }
   function isPub(i) { return i.holidays.some(function (h) { return h.type === 'public'; }); }
-  function lunShort(l) {
-    var num = TH ? String : N.thDigits;
-    if (l.day === 1) return 'เดือน ' + (l.month === 88 ? num(8) + num(8) : num(l.month));
-    return (l.waxing ? '↑' : '↓') + num(l.kham);
+  function lunShort(l) {   // Arabic digits in both languages; "M1" (and "M8/8") marks a new lunar month in English
+    if (l.day === 1) return TH ? 'เดือน ' + (l.month === 88 ? '88' : l.month) : 'M' + (l.month === 88 ? '8/8' : l.month);
+    return (l.waxing ? '↑' : '↓') + l.kham;
   }
 
   // how many days each symbol was marked; prefix is 'YYYY-MM' or 'YYYY'

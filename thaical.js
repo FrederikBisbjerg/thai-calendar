@@ -269,7 +269,18 @@
     zodiacEn: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
     zodiacTh: ['ชวด', 'ฉลู', 'ขาล', 'เถาะ', 'มะโรง', 'มะเส็ง', 'มะเมีย', 'มะแม', 'วอก', 'ระกา', 'จอ', 'กุน'],
     zodiacIcon: ['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖'],
-    phaseEn: { full: 'Full moon', 'new': 'New moon', first: 'Waxing half moon', third: 'Waning half moon' }
+    phaseEn: { full: 'Full moon', 'new': 'New moon', first: 'Waxing half moon', third: 'Waning half moon' },
+    // break points (·) for the long English words in month-cell labels, set as soft hyphens: a 43 px cell then breaks
+    // "Song-kran", not "Songkr/an", on every browser (hyphens: auto needs a dictionary the browser may not have)
+    syllablesEn: ('At·tha·mi Bhu·mi·bol Birth·day Chil·dren\'s Chi·nese Christ·mas Chu·la·long·korn Con·ser·va·tion ' +
+      'Con·sti·tu·tion Co·ro·na·tion El·e·phant Fa·ther\'s Fes·ti·val Her·it·age Kra·thong Lan·guage Ma·hi·dol ' +
+      'Me·mo·ri·al Mid-Au·tumn Moth·er\'s Nang·klao Na·tion·al Qing·ming Ram·kham·haeng Sci·ence Song·kran Sun·thorn ' +
+      'Su·thi·da\'s Teach·ers\' Va·ji·ra·long·korn\'s Va·ji·ra·vudh Val·en·tine\'s Vet·er·ans\' Veg·e·tar·i·an Vi·sa·kha').split(' '),
+    softHyphens: function (s) {
+      var map = {};
+      N.syllablesEn.forEach(function (w) { map[w.replace(/·/g, '')] = w.replace(/·/g, '\u00ad'); });
+      return String(s).replace(/[A-Za-z'-]+/g, function (w) { return map[w] || w; });
+    }
   };
   function lunarMonthLabel(m) { return m === 88 ? '8/8' : String(m); }
   function lunarEn(l) { return (l.waxing ? 'Waxing ' : 'Waning ') + l.kham + ', lunar month ' + lunarMonthLabel(l.month); }
